@@ -161,12 +161,27 @@ The current development API exposes these entry points:
 | `Runtime.new({ host = host })` | Create a Runtime instance with an injected Host. |
 | `runtime:start()` | Check the Host and register built-in behavior. |
 | `runtime:open_document(bytes, options)` | Ask the Host to create a document and return a lightweight client. |
-| `runtime:create_view(document_id, options)` | Create a view with its own selection and focus state. |
+| `runtime:create_view(document_id, options)` | Create a view with its own selection and focus state; optional `split_with`, `axis` and `ratio` create a semantic split. |
+| `runtime:dispatch("view.split", { axis = "vertical", ratio = 0.5 })` | Split the active view while keeping the same document. |
 | `runtime:handle_key(event)` | Turn a raw key event into a command. |
 | `runtime:pump_notifications()` | Process Kernel change notifications on the Lua owner thread. |
 | `runtime:save_document(id, path, options)` | Save through the Host's optional atomic-write service. |
 | `runtime:close_document(id)` | Close a document and detach its views. |
 | `runtime:shutdown()` | Stop the Runtime and release its owned resources. |
+
+The built-in `view.split` command creates a second view of the active
+document. Its result includes the new `view_id`, stable `split_id` and
+`layout_revision`. The first child retains the existing view; the new view
+becomes the focused second child. `axis` is `vertical` or `horizontal`,
+and `ratio` is the first-child ratio in the inclusive range `0.1..0.8999`.
+The command is dispatched on the Runtime owner thread; the normal command
+boundary publishes the resulting complete UI snapshot.
+
+A trusted embedding application may create the same arrangement directly with
+`runtime:create_view(document.id, { split_with = existing_view.id })`. That
+call returns the new View and, as its second result, the stable split ID.
+The Frontend still owns pixel geometry and drag interaction; it must not
+mutate the PaneTree itself.
 
 The Host API is still provisional, and the production adapter is not included.
 These calls describe the current implementation, not a promise that its API is
