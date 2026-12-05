@@ -179,13 +179,14 @@ function PaneTree:split(target_view_id, new_view_id, axis, ratio)
     errors.raise("INVALID_ARGUMENT", "split requires two distinct view ids")
   end
 
-  axis = axis or "vertical"
-  ratio = ratio or 0.5
+  if axis == nil then axis = "vertical" end
+  if ratio == nil then ratio = 0.5 end
   if axis ~= "vertical" and axis ~= "horizontal" then
     errors.raise("INVALID_ARGUMENT", "split axis must be vertical or horizontal")
   end
-  if type(ratio) ~= "number" or ratio <= 0.1 or ratio >= 0.9 then
-    errors.raise("INVALID_ARGUMENT", "split ratio must be between 0.1 and 0.9")
+  if type(ratio) ~= "number" or ratio ~= ratio
+      or ratio < 0.1 or ratio > 0.8999 then
+    errors.raise("INVALID_ARGUMENT", "split ratio must be between 0.1 and 0.8999")
   end
   if find_leaf_for_view(self.root, new_view_id) then
     errors.raise("DUPLICATE_REGISTRATION", "new split view already exists", {
@@ -214,7 +215,7 @@ function PaneTree:split(target_view_id, new_view_id, axis, ratio)
 
   self.root = replace_node(self.root, target, split_node)
   self.active_leaf = next_leaf.id
-  return true
+  return split_node.id
 end
 
 function PaneTree:set_split_ratio(split_id, ratio)
