@@ -22,11 +22,13 @@ runtime.ui:remove_view(split_view.id)
 -- returns its stable split ID, focuses it and publishes exactly one revision.
 local before_command_revision = runtime.ui.revision
 local before_command_publications = #host.published
-local command_ok, split_result = runtime:dispatch("view.split", {
-  axis = "horizontal",
-  ratio = 0.65,
-}, { document = document, view = view })
-A.truthy(command_ok)
+local command_event = runtime:handle_frontend_event({
+  type = "request.command",
+  name = "view.split",
+  arguments = { axis = "horizontal", ratio = 0.65 },
+})
+A.equal(command_event.status, "executed")
+local split_result = command_event.result
 A.equal(split_result.document_id, document.id)
 A.truthy(split_result.view_id)
 A.truthy(split_result.split_id)
