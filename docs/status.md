@@ -1,4 +1,77 @@
-# Runtime 1.0.0 release readiness
+# Runtime 1.0.0 publication and downstream adoption status
+
+**Status: STABLE PACKAGE PUBLISHED — CDIN CLEAN-CONSUMER ACCEPTANCE STILL OPEN.**
+
+The immutable Runtime `v1.0.0` tag and GitHub Release have been published. The
+Release contains the platform-neutral Lua module TAR.GZ (56,988 bytes), ZIP
+companion (72,764 bytes), checksums and canonical ADR-0028 metadata asset
+`runtime-1.0.0.json` (2,330 bytes). The extracted module package is the
+consumer artifact; Runtime is pure Lua and must not be represented as a
+fabricated platform-native binary.
+
+The package identity is distinct from the Runtime Host API, Frontend Protocol
+and Extension Contract version axes. Publication of the Runtime package does
+not imply that the complete CDIN editor is Stable.
+
+## Remaining downstream acceptance
+
+Runtime issue [#16](https://github.com/cdin-editor/runtime/issues/16) remains
+open only for verified consumption of the immutable package by CDIN:
+
+- Load the exact extracted Runtime v1.0.0 module archive with PUC Lua 5.4 and
+  no Runtime source checkout.
+- Stage the exact archive under CDIN's private install prefix and record its
+  Manifest identity/digest; do not use a Runtime source clone or source fallback.
+- Pass CDIN's exact-head native, Product Acceptance, SDL3 and clean-installed
+  product matrices after the consumer migration is merged.
+
+The current CDIN consumer candidate is PR
+[#149](https://github.com/cdin-editor/cdin/pull/149), head
+`c6f2560210d484b621bbf6609d288829c07a7b89`. Its latest observed exact-head
+runs are:
+
+| Gate | Run | Latest observed result |
+|---|---|---|
+| Native CI | [47573556639](https://github.com/cdin-editor/cdin/actions/runs/47573556639) | 3/11 passed; 8 queued |
+| Installed Product Acceptance | [47573556569](https://github.com/cdin-editor/cdin/actions/runs/47573556569) | 6/10 passed; 4 cancelled |
+| SDL3 SDK | [47573556558](https://github.com/cdin-editor/cdin/actions/runs/47573556558) | 4/5 passed; macOS x86_64 queued |
+
+The cancelled/queued jobs are not passes. Re-run the incomplete targets on the
+latest exact head before closing Runtime #16. The older 10/10 Product Acceptance
+and 5/5 SDL3 results belong to a preceding CDIN commit and must not be substituted
+for the current head.
+
+## Cross-component work
+
+- Runtime PR [#34](https://github.com/cdin-editor/runtime/pull/34) adds the
+  missing owner-thread `view.split` command and stable split identity needed
+  by CDIN #118. Its exact-head CI is queued; it is not part of the published
+  immutable Runtime v1.0.0 artifact. A follow-up Runtime patch release and
+  consumer-pin update will be required after it merges.
+- CDIN PR [#153](https://github.com/cdin-editor/cdin/pull/153) exercises live
+  IME/PaneTree paths. Its current CI run
+  [47574129872](https://github.com/cdin-editor/cdin/actions/runs/47574129872)
+  has sanitizer and two Linux TUI jobs completed successfully; the remaining
+  target jobs are queued. CDIN #118 still requires a successful resize of a
+  real split after Runtime #34 is available.
+- Production GUI-SDL shaping, bidi, font fallback and Persian/Arabic rendering
+  remain Frontend #15 / CDIN #111 gates. Runtime package publication does not
+  close those application-level requirements.
+
+## Version boundaries
+
+| Identity | Version | Meaning |
+|---|---|---|
+| Runtime package | `1.0.0` | Published immutable Lua module package |
+| Runtime Host API | `1.0.0` | Stable Backend-to-Runtime service contract |
+| Frontend Protocol | `1.0.0` | Stable Frontend-to-Backend wire contract |
+| Runtime Extension Contract | `1.0.0` | Stable documented extension API |
+| Kernel ABI | `1.1.0` | Native document/host boundary provided by Backend |
+
+A stable Runtime package does not imply that CDIN's TUI, GUI-SDL, Registry
+bootstrap or complete editor application is Stable.
+
+---
 
 **Status: RELEASE PREPARATION — NOT PUBLISHED.** The intended Runtime package
 version is `1.0.0`. As of 2026-11-13, no `v1.0.0` tag or GitHub Release exists.
