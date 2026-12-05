@@ -10,11 +10,28 @@ The Runtime package version is separate from the Runtime Host API, Frontend Prot
 
 Runtime issue [#16](https://github.com/cdin-editor/runtime/issues/16) remains open for verified consumption of the immutable package by CDIN. The consumer must load the extracted archive with PUC Lua 5.4 outside a Runtime source checkout, stage the exact artifact under CDIN's private install prefix, preserve Manifest identity/digest, and avoid Runtime source fallback.
 
-The active consumer candidate is CDIN [PR #149](https://github.com/cdin-editor/cdin/pull/149), current head `50c84c35271da493c86fff0aa1da61d4a9a64924`. Its fresh native CI run [47574938529](https://github.com/cdin-editor/cdin/actions/runs/47574938529) is queued. Product Acceptance and SDL3 checks have not yet been confirmed for this exact head; results from preceding commits are not substituted for current-head evidence. Keep Runtime #16 open until exact-head native CI, all ten installed-product jobs, SDL3 target checks and clean-consumer replay finish successfully.
+The active consumer candidate is CDIN [PR #149](https://github.com/cdin-editor/cdin/pull/149),
+current head `50c84c35271da493c86fff0aa1da61d4a9a64924`.
+Its fresh native CI run [47574938529](https://github.com/cdin-editor/cdin/actions/runs/47574938529)
+has passed ASan/UBSan and Linux TUI on x86_64 and ARM64; the other targets remain queued.
+Product Acceptance and SDL3 checks have not yet been confirmed for this exact head.
+Results from preceding commits are not substituted for current-head evidence.
+Keep Runtime #16 open until exact-head native CI, all ten installed-product jobs,
+SDL3 target checks and clean-consumer replay finish successfully.
 
 ## Cross-component integration
 
-- Runtime PR [#34](https://github.com/cdin-editor/runtime/pull/34) adds the owner-thread `view.split` command, stable split IDs and a public `Runtime:create_view(..., { split_with = ... })` result. Current PR head: `8be2cf79a5f9dc51eabf4611a8e082368c7d3cde`; CI [47575249612](https://github.com/cdin-editor/runtime/actions/runs/47575249612) and the source/module package workflow [47575242315](https://github.com/cdin-editor/runtime/actions/runs/47575242315) are queued. This work is **not** included in the immutable Runtime v1.0.0 package; CDIN must consume a later Runtime release before claiming successful resize of a real split in CDIN #118.
+- Runtime PR [#34](https://github.com/cdin-editor/runtime/pull/34) adds the owner-thread
+  `view.split` command, stable split IDs and a public
+  `Runtime:create_view(..., { split_with = ... })` result.
+  Current PR head: `8be2cf79a5f9dc51eabf4611a8e082368c7d3cde`.
+  Native CI [47575249612](https://github.com/cdin-editor/runtime/actions/runs/47575249612)
+  and source/module package verification
+  [47575242315](https://github.com/cdin-editor/runtime/actions/runs/47575242315)
+  both passed on this exact head.
+  This work is **not** included in the immutable Runtime v1.0.0 package;
+  CDIN must consume a later Runtime release before claiming successful
+  resize of a real split in CDIN #118.
 - CDIN PR [#153](https://github.com/cdin-editor/cdin/pull/153) adds in-process IME and PaneTree protocol coverage. Current head: `5a07a2734fe8efe76650b413f1f8be6dac6303bb`; fresh CI [47575313721](https://github.com/cdin-editor/cdin/actions/runs/47575313721) is queued. A preceding head passed ASan/UBSan and Linux TUI jobs, but those results are not carried forward to this new head. The real-split positive resize case still depends on Runtime PR #34 and a subsequent immutable Runtime package.
 - Production GUI-SDL shaping, grapheme mapping, font fallback, bidi and Persian/Arabic rendering remain Frontend [#15](https://github.com/cdin-editor/frontend/issues/15) and CDIN [#111](https://github.com/cdin-editor/cdin/issues/111) gates.
 
