@@ -46,13 +46,18 @@ function Model:add_view(view, options)
   -- Update both structures as one operation. A rejected pane operation must
   -- not leave a view registered in the model without a pane-tree entry.
   self.views[view.id] = view
+  local split_id
   local ok, failure = pcall(function()
     if options.split_with then
-      self.pane_tree:split(
+      local axis = options.axis
+      local ratio = options.ratio
+      if axis == nil then axis = "vertical" end
+      if ratio == nil then ratio = 0.5 end
+      split_id = self.pane_tree:split(
         options.split_with,
         view.id,
-        options.axis or "vertical",
-        options.ratio or 0.5
+        axis,
+        ratio
       )
     else
       self.pane_tree:add_view(view.id)
@@ -69,7 +74,7 @@ function Model:add_view(view, options)
   else
     self:_touch()
   end
-  return true
+  return true, split_id
 end
 
 function Model:set_split_ratio(split_id, ratio)
@@ -137,8 +142,9 @@ function Model:split_view(target_view_id, new_view_id, axis, ratio)
     })
   end
 
-  self.pane_tree:split(target_view_id, new_view_id, axis, ratio)
+  local split_id = self.pane_tree:split(target_view_id, new_view_id, axis, ratio)
   self:set_focus(new_view_id)
+  return split_id, self.revision
 end
 
 function Model:set_status(key, value)

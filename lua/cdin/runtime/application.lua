@@ -233,9 +233,9 @@ function Runtime:_create_view(document_id, options, publish)
     id = options.id or ("view-" .. self.next_view_id),
     document_id = document_id,
   })
-  self.ui:add_view(view, options)
+  local _, split_id = self.ui:add_view(view, options)
   if publish ~= false then self:_publish_ui() end
-  return view
+  return view, split_id
 end
 
 function Runtime:create_view(document_id, options)

@@ -10,10 +10,72 @@ runtime:start()
 A.equal(runtime.state, "running")
 local document = runtime:open_document("abc", { path = "virtual.txt" })
 local view = runtime:create_view(document.id)
-local split_view = runtime:create_view(document.id, { split_with = view.id, axis = "vertical", ratio = 0.5 })
+local split_view, public_split_id = runtime:create_view(document.id, {
+  split_with = view.id, axis = "vertical", ratio = 0.5,
+})
 A.equal(#runtime.ui.pane_tree:list_views(), 2)
 A.equal(runtime.ui.pane_tree:snapshot().root.kind, "split")
+A.equal(public_split_id, runtime.ui.pane_tree:snapshot().root.id)
 runtime.ui:remove_view(split_view.id)
+
+-- The product-facing command creates another view of the same document,
+-- returns its stable split ID, focuses it and publishes exactly one revision.
+local before_command_revision = runtime.ui.revision
+local before_command_publications = #host.published
+local command_event = runtime:handle_frontend_event({
+  type = "request.command",
+  name = "view.split",
+  arguments = { axis = "horizontal", ratio = 0.65 },
+})
+A.equal(command_event.status, "executed")
+local split_result = command_event.result
+A.equal(split_result.document_id, document.id)
+A.truthy(split_result.view_id)
+A.truthy(split_result.split_id)
+A.equal(split_result.layout_revision, before_command_revision + 1)
+A.equal(runtime.ui.revision, before_command_revision + 1)
+A.equal(runtime:focused_view().id, split_result.view_id)
+A.equal(#runtime.ui.pane_tree:list_views(), 2)
+local command_snapshot = host.published[#host.published]
+A.equal(#host.published, before_command_publications + 1)
+A.equal(command_snapshot.revision, split_result.layout_revision)
+A.equal(command_snapshot.layout.root.id, split_result.split_id)
+A.equal(command_snapshot.layout.root.kind, "split")
+
+-- A second split nests below the focused leaf and preserves the original
+-- outer split identity and first-child order.
+local before_nested_revision = runtime.ui.revision
+local nested_ok, nested_result = runtime:dispatch("view.split", {
+  axis = "vertical",
+  ratio = 0.8999,
+})
+A.truthy(nested_ok)
+A.equal(runtime.ui.revision, before_nested_revision + 1)
+local nested_root = runtime.ui.pane_tree:snapshot().root
+A.equal(nested_root.id, split_result.split_id)
+A.equal(nested_root.first.kind, "leaf")
+A.equal(nested_root.first.views[1], view.id)
+A.equal(nested_root.second.kind, "split")
+A.equal(nested_root.second.id, nested_result.split_id)
+A.equal(runtime:focused_view().id, nested_result.view_id)
+A.equal(#runtime.ui.pane_tree:list_views(), 3)
+
+-- Rejected split creation is atomic: no new view, tree node, revision or
+-- publication is left behind.
+local failed_split_revision = runtime.ui.revision
+local failed_split_publications = #host.published
+local failed_split_views = #runtime.ui.pane_tree:list_views()
+A.error_code(function()
+  runtime:dispatch("view.split", { axis = "diagonal" })
+end, "INVALID_ARGUMENT")
+A.equal(runtime.ui.revision, failed_split_revision)
+A.equal(#runtime.ui.pane_tree:list_views(), failed_split_views)
+A.equal(#host.published, failed_split_publications)
+
+runtime.ui:remove_view(nested_result.view_id)
+runtime.ui:remove_view(split_result.view_id)
+A.equal(#runtime.ui.pane_tree:list_views(), 1)
+A.equal(runtime.ui.focus, view.id)
 view:set_selection(1, 2)
 runtime.commands:register("test.replace_selection", function(context)
   return context.view:replace_selection(context.document, "Z")

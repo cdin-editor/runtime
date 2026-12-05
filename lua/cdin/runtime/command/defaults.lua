@@ -181,6 +181,33 @@ function M.register(runtime)
     end,
   })
 
+  commands:register("view.split", function(context, args)
+    local view = active_view(runtime, context)
+    if not view then
+      errors.raise("INVALID_STATE", "view.split requires an active view")
+    end
+
+    -- A split creates another view of the same Kernel document. Runtime owns
+    -- the semantic PaneTree and returns its stable split ID; the Backend's
+    -- normal command-dispatch boundary publishes the resulting full snapshot.
+    local created, split_id = runtime:_create_view(view.document_id, {
+      split_with = view.id,
+      axis = args.axis,
+      ratio = args.ratio,
+    }, false)
+    return {
+      document_id = created.document_id,
+      view_id = created.id,
+      split_id = split_id,
+      layout_revision = runtime.ui.revision,
+    }
+  end, {
+    description = "Create a new view of the active document in a semantic PaneTree split",
+    available = function(context)
+      return active_view(runtime, context) ~= nil
+    end,
+  })
+
   -- FE-016 / PROTO-041: default editing shortcuts are Runtime policy. The
   -- Frontend emits raw key events and never duplicates or interprets bindings.
   runtime.keymap:bind("ctrl+n", "document.new", { owner = "core" })

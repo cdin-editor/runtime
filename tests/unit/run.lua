@@ -133,9 +133,12 @@ A.falsy(pcall(forbidden_write))
 local forbidden_read = assert(load("return missing_value", "strict-read", "t", strict_env))
 A.falsy(pcall(forbidden_read))
 local pane_tree = PaneTree.new(); pane_tree:add_view("v1"); pane_tree:add_view("v2")
-A.equal(#pane_tree:list_views(), 2); pane_tree:focus("v1"); pane_tree:split("v1", "v3", "horizontal", 0.6)
+A.equal(#pane_tree:list_views(), 2); pane_tree:focus("v1")
+local outer_split_id = pane_tree:split("v1", "v3", "horizontal", 0.6)
+A.equal(type(outer_split_id), "string")
 A.equal(#pane_tree:list_views(), 3)
 local outer_split = pane_tree:snapshot().root
+A.equal(outer_split.id, outer_split_id)
 A.equal(outer_split.ratio, 0.6)
 A.truthy(pane_tree:set_split_ratio(outer_split.id, 0.7))
 A.equal(pane_tree:snapshot().root.ratio, 0.7)
@@ -162,6 +165,9 @@ A.equal(nested_snapshot.first.ratio, 0.55)
 A.equal(#pane_tree:list_views(), 4)
 A.truthy(pane_tree:remove_view("v3")); A.equal(#pane_tree:list_views(), 3)
 A.error_code(function() pane_tree:split("v1", "v5", "bad", 0.5) end, "INVALID_ARGUMENT")
+A.error_code(function() pane_tree:split("v1", "v5", "vertical", 0.0999) end, "INVALID_ARGUMENT")
+A.error_code(function() pane_tree:split("v1", "v5", "vertical", 0 / 0) end, "INVALID_ARGUMENT")
+A.error_code(function() pane_tree:split("v1", "v5", false, 0.5) end, "INVALID_ARGUMENT")
 
 local model = UIModel.new()
 model:add_view(View.new({ id = "view-a", document_id = "doc-a" }))
@@ -173,6 +179,34 @@ A.error_code(function()
 end, "INVALID_ARGUMENT")
 A.equal(model.views["view-b"], nil)
 A.equal(#model.pane_tree:list_views(), 1)
+
+-- Split registration returns the stable split identity and advances the
+-- semantic model revision once; rejected splits leave views, topology and
+-- revision unchanged.
+local split_model = UIModel.new()
+split_model:add_view(View.new({ id = "split-root", document_id = "split-doc" }))
+local split_model_revision = split_model.revision
+local split_added, split_model_id = split_model:add_view(
+  View.new({ id = "split-child", document_id = "split-doc" }),
+  { split_with = "split-root", axis = "horizontal", ratio = 0.1 }
+)
+A.truthy(split_added)
+A.equal(split_model_id, split_model:snapshot().layout.root.id)
+A.equal(split_model.revision, split_model_revision + 1)
+A.equal(split_model.focus, "split-child")
+A.equal(split_model:snapshot().layout.root.ratio, 0.1)
+local failed_split_revision = split_model.revision
+local failed_split_root = split_model:snapshot().layout.root.id
+A.error_code(function()
+  split_model:add_view(
+    View.new({ id = "split-invalid", document_id = "split-doc" }),
+    { split_with = "split-child", axis = "vertical", ratio = 0 / 0 }
+  )
+end, "INVALID_ARGUMENT")
+A.equal(split_model.views["split-invalid"], nil)
+A.equal(split_model.revision, failed_split_revision)
+A.equal(split_model:snapshot().layout.root.id, failed_split_root)
+A.equal(#split_model.pane_tree:list_views(), 2)
 
 -- A semantic split resize advances the UI snapshot revision exactly once.
 local ratio_model = UIModel.new()

@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Add the Runtime-owned `view.split` command to create a new view of the
+  active document in the semantic PaneTree. The command returns the stable
+  split ID and resulting layout revision.
+- Return the stable split-node ID as the second result from
+  `Runtime:create_view(document_id, { split_with = ... })`.
+
+### Fixed
+
+- Validate initial split ratios against the accepted inclusive
+  `0.1..0.8999` range, reject non-finite values and avoid treating invalid
+  false-valued options as defaults.
+- Keep failed split creation atomic across the Runtime view registry,
+  PaneTree and semantic model revision.
+
 ## [1.0.0] - 2026-11-13
 
 ### Added
