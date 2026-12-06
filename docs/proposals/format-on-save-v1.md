@@ -5,6 +5,8 @@
 ## 1. Goal
 
 Allow an optional formatter extension to format a document as part of the save lifecycle without:
+
+
 - blocking the Runtime owner thread on process execution or long-running formatter code;
 - overwriting newer user edits with output based on an older document version;
 - bypassing Backend filesystem policy or Kernel transactions;
@@ -16,6 +18,8 @@ Formatting is a user-configured policy. CDIN core does not embed Prettier or any
 ## 2. Current baseline and gap
 
 Runtime currently saves synchronously through `Saver:save`:
+
+
 1. Acquire a version-pinned Kernel snapshot.
 2. Stream its bytes in bounded chunks to Backend's atomic writer.
 3. Commit the atomic replacement.
@@ -63,6 +67,8 @@ The save command must not block the Runtime owner thread while the formatter run
 ## 5. Capture and stale-result rules
 
 At save start Runtime captures:
+
+
 - document ID and current Kernel version;
 - immutable Kernel snapshot/lease or a bounded byte payload derived from that exact snapshot;
 - path identity and detected language/formatter selection;
@@ -73,17 +79,22 @@ At save start Runtime captures:
 The formatter receives a read-only input for that captured version. It cannot ask Runtime to read a later version midway through the run.
 
 Before applying output Runtime must revalidate:
+
+
 1. The document still exists and is not closing.
 2. The current Kernel document version exactly equals the captured version.
 3. The formatter extension is still active and its generation is unchanged.
-4. The operation has not been cancelled or superseded by a newer save.
-5. The output is within configured byte, time and memory limits and is a valid result for the selected formatter contract.
+4. If the formatter was view-sensitive, the captured View still exists and its focused/selection state equals the captured state. A changed selection or focus makes the result stale even when the document version is unchanged.
+5. The operation has not been cancelled or superseded by a newer save.
+6. The output is within configured byte, time and memory limits and is a valid result for the selected formatter contract.
 
 Any failed check discards the formatter output. Runtime must not retry automatically against a different version, merge formatter output with intervening user edits, or overwrite a newer document snapshot.
 
 ## 6. Applying formatted bytes
 
 The formatted result is applied as one Kernel transaction:
+
+
 - Begin transaction with `expected_version = captured_version`.
 - Replace the complete document content with the formatter output.
 - Commit exactly once.
@@ -98,6 +109,8 @@ After a successful format transaction, Runtime obtains a new Kernel snapshot and
 The stable Host API 1.0.0 has no job service. A future additive Host API minor must define a bounded asynchronous service before this feature can be implemented.
 
 Minimum proposed job contract:
+
+
 - Start a structured formatter job; do not accept a shell command string or arbitrary shell evaluation.
 - Use an explicit executable identity resolved by Backend under user-approved formatter configuration.
 - Pass bounded input bytes or an opaque, Backend-owned input lease; do not expose Kernel pointers or handles.
@@ -114,6 +127,8 @@ Runtime extension callbacks remain on the owner thread. The actual formatter pro
 ## 8. User policy and failure behavior
 
 Proposed settings:
+
+
 - Format-on-save disabled by default.
 - Explicit user opt-in globally and/or per workspace.
 - Formatter selection by file type/language with deterministic precedence.
@@ -121,6 +136,8 @@ Proposed settings:
 - Maximum input/output bytes, timeout and resource limits.
 
 Proposed failure policy:
+
+
 - Default: abort this save attempt and leave the in-memory document and destination unchanged when formatting fails, is cancelled or returns stale output.
 - Optional explicit user policy may permit saving the original unformatted bytes after a formatter failure, but it must be reported clearly and must not silently count as a successful format-on-save.
 - Manual Format command may be separate from Save, but it uses the same captured-version and atomic-transaction rules.
@@ -128,10 +145,13 @@ Proposed failure policy:
 ## 9. Required conformance tests
 
 Before acceptance, add:
+
+
 - No formatter configured / feature disabled: save follows existing synchronous path unchanged.
 - Successful formatter: exact output is applied once, saved, marked clean at the committed version and undone as one unit.
 - Formatter failure/timeout/cancel: document bytes/version, undo history and destination remain unchanged.
 - User edit during formatting: stale result is rejected; no overwrite or auto-retry against the new version.
+- View-sensitive formatter: selection/focus change without a document-version change still invalidates the captured context and rejects the result.
 - Document close, extension unload/reload and workspace switch: outstanding job is cancelled and late completion is ignored.
 - Two saves in quick succession: deterministic supersession and no concurrent writes.
 - Backend crash/job-start failure/process-exit failure: structured failure and no leaked writer/snapshot/job resources.
