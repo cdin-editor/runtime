@@ -34,18 +34,43 @@ The separation is intentional: Runtime does not draw the window, perform pixel-l
 
 ## Current status
 
-This repository contains the Runtime policy layer and its Lua-side Backend
-boundary. The stable Runtime package **v1.0.0 is published** as a
-platform-neutral Lua module archive (TAR.GZ), ZIP companion, checksums and
-canonical ADR-0028 `runtime-1.0.0.json` Release metadata. The Runtime Host API
-`1.0.0`, Frontend Protocol `1.0.0` and Runtime Extension Contract `1.0.0`
-are separate compatibility contracts. Package publication does not make the
-whole CDIN editor Stable: clean-consumer installation and product integration
-remain gated by Runtime [#16](https://github.com/cdin-editor/runtime/issues/16)
-and CDIN [#111](https://github.com/cdin-editor/cdin/issues/111). See
-[current status](docs/status.md) for the exact evidence and remaining gates.
+The immutable Runtime package **v1.0.0 is published** as a platform-neutral
+Lua module archive (TAR.GZ), ZIP companion, checksums and canonical ADR-0028
+`runtime-1.0.0.json` metadata. CDIN consumes this exact package in its
+artifact-first install path; Runtime issue [#16](https://github.com/cdin-editor/runtime/issues/16)
+is closed with the downstream 10/10 installed-product acceptance evidence.
 
-The [CDIN specification](https://github.com/cdin-editor/spec) is the source of truth for cross-project contracts. This README describes the current state of this repository; it does not override the specification.
+The next additive Runtime capability is implemented on `main`: the
+Runtime-owned `view.split` command creates a new view of the active document
+and returns stable split identity plus the layout revision. Runtime PR
+[#34](https://github.com/cdin-editor/runtime/pull/34) and release-preparation
+PR [#36](https://github.com/cdin-editor/runtime/pull/36) are merged. The
+v1.1.0 source/module package dry-run and exact-head CI passed, but the
+immutable `v1.1.0` tag and GitHub Release have **not** been published yet.
+Until that release is published and pinned by CDIN, the new split command is
+not part of CDIN's immutable Runtime package selection.
+
+CDIN [#118](https://github.com/cdin-editor/cdin/issues/118) remains open for
+the successful Driver resize of a real split and atomic result/layout/`ui.flush`
+publication. Its IME preedit/cancel/commit tests and PaneTree negative/
+authorization tests are merged and passed the full 11/11 platform/profile
+matrix in [run 47617454200](https://github.com/cdin-editor/cdin/actions/runs/47617454200).
+Production GUI-SDL shaping, grapheme mapping, font fallback, BiDi and
+Persian/Arabic editing remain Frontend [#15](https://github.com/cdin-editor/frontend/issues/15)
+and CDIN [#111](https://github.com/cdin-editor/cdin/issues/111) gates.
+
+Runtime #32 (VEX-compatible modal keymaps) and #33 (safe format-on-save
+extension lifecycle) remain open design/implementation work. The current
+Runtime keymap supports flat command bindings and multi-stroke sequences
+with prefix disambiguation; it does not yet implement modal/operator grammar
+or VEX import. The stable Host API has no asynchronous job/cancellation
+contract for formatter extensions; #33 requires a separately reviewed
+version-safe design before implementation.
+
+The Runtime Host API `1.0.0`, Frontend Protocol `1.0.0` and Runtime
+Extension Contract `1.0.0` are separate compatibility contracts. Package
+publication does not make the whole CDIN editor Stable. See
+[current status](docs/status.md) for exact evidence and remaining gates.
 
 ## Try it
 

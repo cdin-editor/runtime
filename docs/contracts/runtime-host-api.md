@@ -7,10 +7,15 @@ the native Kernel adapter, OS services and frontend transport. Runtime must not
 load the Kernel shared library, call C ABI symbols, inspect Kernel structs or
 keep a shadow copy of document bytes/history.
 
-The contract is aligned with CDIN Kernel C ABI `1.1.0` (Kernel package `1.2.1`)
-and CDIN Spec `1.4.0`. ABI `1.1.0` is the first release with the Kernel logging
-API that section 5 depends on. The companion Backend source implements the C
-adapter; live Lua 5.4 + Kernel integration remains a separate verification gate.
+The Runtime Host API was established against CDIN Kernel C ABI `1.1.0`
+(Kernel package `1.2.1`) and CDIN Spec `1.4.0`. ABI `1.1.0` is the first
+release with the Kernel logging API that section 5 depends on. The current
+compatible component stack uses Kernel package `1.2.3` with the same ABI
+`1.1.0`, and the current normative specification is CDIN Spec `1.5.0`.
+These newer package/Spec releases do not change the stable Host API `1.0.0`
+contract. The companion Backend repository provides the production C adapter;
+CDIN's exact-head installed-product matrix verifies the real Lua 5.4 + Kernel
+path on all five supported targets and both TUI/GUI-SDL profiles.
 
 ## 1. Host descriptor and version negotiation
 

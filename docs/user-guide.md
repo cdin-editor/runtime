@@ -183,9 +183,12 @@ call returns the new View and, as its second result, the stable split ID.
 The Frontend still owns pixel geometry and drag interaction; it must not
 mutate the PaneTree itself.
 
-The Host API is still provisional, and the production adapter is not included.
-These calls describe the current implementation, not a promise that its API is
-already stable for third-party applications.
+The Runtime Host API `1.0.0` is the stable Backend-to-Runtime contract,
+and the production C adapter is implemented in the companion Backend
+repository. This guide's sample still uses a test Host and is not a full
+application launch example. The existence of a stable Host API does not make
+the entire CDIN editor or the Runtime's separate Extension Contract broader
+than its documented compatibility surface.
 
 ## 9. Add a command while developing
 
