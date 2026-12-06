@@ -12,14 +12,12 @@ The Frontend remains a raw input adapter. It must not interpret modes, map keys 
 
 Runtime's current `Keymap` supports:
 
-
 - flat sequence-to-command bindings;
 - one or more strokes per binding;
 - prefix disambiguation with a timeout/fallback;
 - owner-scoped registration and removal.
 
 It does not currently define:
-
 
 - per-view modal state;
 - operator-pending state;
@@ -30,7 +28,8 @@ It does not currently define:
 
 A separate legacy behavior reference exists in
 
- [cdin-x's Vim package](https://github.com/cdin-editor/cdin-x/tree/main/packages/editing/vim). It includes per-view Normal/Insert/Visual/Visual-line modes, count handling, operators, motions, text objects and extension-key integration ([Vim guide](https://github.com/cdin-editor/cdin-x/blob/main/docs/plugins/vim.md)). That package is tied to the old `core`/document/view APIs and is **not** a VEX configuration file or an implementation dependency for Runtime. It should be treated as a behavioral reference only.
+[cdin-x's Vim package](https://github.com/cdin-editor/cdin-x/tree/main/packages/editing/vim). It includes per-view Normal/Insert/Visual/Visual-line modes, count handling, operators, motions, text objects and extension-key integration ([Vim guide](https://github.com/cdin-editor/cdin-x/blob/main/docs/plugins/vim.md)). That package is tied to the old
+`core`/document/view APIs and is **not** a VEX configuration file or an implementation dependency for Runtime. It should be treated as a behavioral reference only.
 
 The original request [CDIN #8](https://github.com/cdin-editor/cdin/issues/8) mentions an existing VEX configuration but does not attach or link the source file. No representative VEX config fixture has been identified in the current CDIN, Runtime or cdin-x repository trees. The importer shape therefore remains a blocking design input; do not invent a VEX grammar or claim import compatibility without the real fixture.
 
@@ -59,7 +58,6 @@ A command-line/prompt mode is a separate presentation/input context, not necessa
 
 The initial transition table should cover:
 
-
 - entering Insert from Normal through explicit commands;
 - entering Visual/Visual-line from Normal;
 - Escape restoring Normal and clearing every pending operator/count/prefix for only the focused View;
@@ -80,7 +78,6 @@ A motion must return a semantic destination/range result, not only a command nam
 
 Proposed grammar forms to validate:
 
-
 - `count + motion` (for example `3w`);
 - `operator + motion` (for example `dw`);
 - `operator + operator` for line-wise operations (for example `dd`);
@@ -95,7 +92,6 @@ Preserve the current owner-scoped registration/removal model. An extension must 
 
 Proposed mapping descriptor fields:
 
-
 - `mode`: required mode ID or an explicit all-modes scope;
 - `sequence`: normalized sequence of Runtime Strokes;
 - `action`: registered Runtime command ID or a typed modal semantic action;
@@ -109,7 +105,6 @@ No mapping file is executed as Lua. User configuration must be data-only, valida
 
 The importer should be a separate, deterministic migration utility, not code execution inside Runtime:
 
-
 1. Parse the exact supported legacy VEX source format into a bounded syntax/data tree.
 2. Normalize only explicitly supported modes, sequences, actions, counts and operator/motion references.
 3. Emit a versioned declarative mapping document (proposed ID: `cdin.runtime.modal-keymap.v1`).
@@ -121,7 +116,6 @@ No VEX parser, data schema or compatibility claims should be implemented until t
 ## 8. Required conformance tests
 
 Before acceptance, add unit/property/integration coverage for:
-
 
 - per-view mode isolation and focus switching;
 - all accepted mode transitions and Escape reset;
